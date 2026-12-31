@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="가계부">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>가계부</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<style>
+:root{color-scheme:light dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:light-dark(#f2f2f7,#000);color:light-dark(#1d1d1f,#f5f5f7);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overscroll-behavior:none}
+[hidden]{display:none!important}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:transparent}
+#wait{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;color:light-dark(#6e6e73,#a1a1a6)}
+#set{max-width:460px;margin:0 auto;padding:max(48px,env(safe-area-inset-top)) 20px 40px}
+#set img{width:84px;height:84px;border-radius:19px;display:block;margin-bottom:18px}
+h1{font-size:26px;line-height:1.25;margin:0 0 10px;letter-spacing:-.02em}
+textarea{width:100%;height:120px;font:inherit;font-size:16px;line-height:1.5;padding:14px;border:0;border-radius:14px;background:light-dark(#fff,#1c1c1e);color:inherit;resize:none;overflow-wrap:anywhere}
+button{width:100%;min-height:52px;margin-top:12px;border:0;border-radius:14px;background:#0071e3;color:#fff;font:inherit;font-weight:600}
+:focus-visible{outline:3px solid #0071e3;outline-offset:2px}
+#err{color:light-dark(#d70015,#ff6961);margin:12px 0 0}
+</style>
+</head>
+<body>
+<div id="set" hidden>
+  <img src="icon.png" alt="">
+  <h1>내 가계부 링크 넣기</h1>
+  <p>구글 시트의 가계부 메뉴에서 받은 <b>내 링크</b>를 붙여 넣어 주세요. 처음 한 번만 하면 돼요.</p>
+  <textarea id="url" aria-label="내 가계부 링크" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec?k=…"></textarea>
+  <p id="err" role="alert" hidden>링크가 조금 달라요. <b>?k=</b> 뒤의 긴 글자까지 모두 복사했는지 확인해 주세요.</p>
+  <button id="go" type="button">가계부 열기</button>
+</div>
+<div id="wait" hidden>가계부를 여는 중이에요…</div>
+<script>
+/* 이 파일에는 가계부 주소가 들어 있지 않아요. 주소는 각자 휴대폰의 링크(# 뒤)에만 남고, 서버로 보내지지 않아요. */
+var el = function (i) { return document.getElementById(i); };
+var OK = /^([\w-]{20,200})\.([a-f0-9]{48})$/;
+function read(t) { var m = /script\.google\.com\/(?:a\/[^\/]+\/)?macros\/(?:u\/\d+\/)?s\/([\w-]{20,200})\/exec\?(?:[^#\s]*&)?k=([a-f0-9]{48})(?![a-f0-9])/.exec(String(t).replace(/\s+/g, '')); return m ? m[1] + '.' + m[2] : ''; }
+function save(v) { try { localStorage.setItem('gagyebu', v); } catch (e) {} }
+function load() { try { return localStorage.getItem('gagyebu') || ''; } catch (e) { return ''; } }
+function open_(v) {
+  var m = OK.exec(v); if (!m) return ask();
+  save(v); if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v);
+  el('set').hidden = true; el('wait').hidden = false;
+  var old = document.querySelector('iframe'); if (old) old.remove();
+  var f = document.createElement('iframe'); f.title = '우리집 가계부'; f.referrerPolicy = 'no-referrer';
+  f.src = 'https://script.google.com/macros/s/' + m[1] + '/exec?k=' + m[2];
+  document.body.appendChild(f);
+}
+function ask() { el('set').hidden = false; el('wait').hidden = true; }
+el('go').onclick = function () { var v = read(el('url').value); el('err').hidden = !!v; if (v) open_(v); };
+var h = location.hash.slice(1); open_(OK.test(h) ? h : load());
+</script>
+</body>
+</html>

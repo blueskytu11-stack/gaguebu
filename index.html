@@ -257,8 +257,13 @@ button:not(:disabled):active,summary:active{opacity:.5}.tabs button:active{opaci
 .pend{background:color-mix(in srgb,var(--acc) 8%,var(--card))}.pend .pb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center}.pend .pm{text-align:left;min-height:44px;width:100%}.pend .pr{text-align:right}.pend .w,.pend .w.inc{color:var(--mute)}
 .pbtn{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}.pbtn button{position:relative;font-size:14px;font-weight:600;min-height:34px;padding:0 14px;border-radius:17px}.pbtn button::after{content:'';position:absolute;inset:-6px -4px}.pbtn .ok{background:var(--acc);color:#fff}.pbtn .no{background:var(--fill);color:var(--ink)}
 .fab{transition:opacity .12s}.fab.away{opacity:0;pointer-events:none}
-.tabs button{position:relative}.tabs button[data-n]::after{content:attr(data-n);position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#d70015;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
+.tabs button{position:relative}.tabs button[data-n]::after{content:attr(data-n);box-sizing:border-box;position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#d70015;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
 .how{margin:0;padding-left:22px;display:grid;gap:10px;line-height:1.5}
+/* 계산 */
+.hx{display:flex;gap:18px}.amt{margin-bottom:8px!important}.amt input.long{font-size:24px}
+.ops button,.ck button,#cPut{text-align:center}#cPut{width:100%}#cPut:disabled{opacity:.45}.ops{display:flex;gap:6px;margin:-8px 0 16px}.ops button{flex:0 0 46px;height:44px;border-radius:12px;background:var(--card);font-size:21px;font-weight:500;color:var(--link)}.ops #fEq{flex:1 1 0;min-width:0;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}.ops #fEq:disabled{color:var(--mute)}
+.cd{text-align:right;padding:4px 6px 12px;min-height:84px}.cd div{height:24px;color:var(--mute);font-size:17px;white-space:nowrap;overflow-x:auto;scrollbar-width:none}.cd b{display:block;font-size:38px;line-height:1.25;letter-spacing:-.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ck{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px;user-select:none;-webkit-user-select:none}.ck button{height:56px;border-radius:16px;background:var(--card);font-size:23px;font-weight:500}.ck .u{background:var(--fill)}.ck .o{color:var(--link);font-size:25px}.ck button[data-ck="="]{background:var(--acc);color:#fff}
 /* 찾기 */
 .qb{flex-wrap:nowrap;margin-top:10px}.qb #qc{flex:1 1 0;min-width:0;text-overflow:ellipsis}.pen{flex:none;width:44px;height:44px;border-radius:14px;background:var(--card);color:var(--link);display:grid;place-items:center}.pen[hidden]{display:none}
 /* 뒤로 */
@@ -297,10 +302,10 @@ button:not(:disabled):active,summary:active{opacity:.5}.tabs button:active{opaci
 </div></div>
 
 <div class="g"><div class="wrap in">
-<section class="sheet g" id="sheet" aria-label="내역 적기"><header><h2 id="fTitle">새로 적기</h2><button type="button" class="x" id="fClose" >닫기</button></header>
+<section class="sheet g" id="sheet" aria-label="내역 적기"><header><h2 id="fTitle">새로 적기</h2><span class="hx"><button type="button" class="x" id="fCalc">계산기</button><button type="button" class="x" id="fClose">닫기</button></span></header>
 <div class="seg" id="fMode" style="margin-bottom:16px"><button type="button" data-m="q">빠른 입력</button><button type="button" data-m="f">직접 입력</button></div>
 <div id="quick">
-  <div class="f"><label for="qText">말하듯 적거나 결제 문자를 붙여 넣으세요</label><textarea id="qText" rows="2" placeholder="점심 12000&#10;어제 택시 18000"></textarea></div>
+  <div class="f"><label for="qText">말하듯 적거나 결제 문자를 붙여 넣으세요</label><textarea id="qText" rows="2" placeholder="어제 점심 12000&#10;커피 4500+3000"></textarea></div>
   <p class="m" id="qMsg" role="status" style="margin:0" hidden></p>
   <div id="qList"></div>
   <div class="f"><span class="l">쓴 사람</span><div class="chips" id="qBy"></div></div>
@@ -310,6 +315,7 @@ button:not(:disabled):active,summary:active{opacity:.5}.tabs button:active{opaci
 <form id="form" autocomplete="off" novalidate hidden>
   <div class="seg" id="fKind"><button type="button" data-k="out">지출</button><button type="button" data-k="in">수입</button><button type="button" data-k="sav">저축</button></div>
   <div class="amt"><input id="fAmt" inputmode="numeric" placeholder="0" aria-label="금액"><span>원</span></div>
+  <div class="ops" id="fOps"><button type="button" data-op="+" aria-label="더하기">+</button><button type="button" data-op="−" aria-label="빼기">−</button><button type="button" data-op="×" aria-label="곱하기">×</button><button type="button" data-op="÷" aria-label="나누기">÷</button><button type="button" id="fEq" disabled>=</button></div>
   <div class="f"><label for="fMemo">내용</label><input id="fMemo" maxlength="80" placeholder="예: 쿠팡, 도시가스"><div class="sug" id="fSug"></div></div>
   <div class="f" id="fCatBox"><span class="l">분류</span><div class="chips" id="fCat"></div></div>
   <div class="f" id="fSubBox" hidden><span class="l">소분류</span><div class="chips" id="fSub"></div></div>
@@ -458,6 +464,7 @@ const S={tab:'list',per:'m',ym:dstr().slice(0,7),kind:'',who:'',day:'',cs:'out',
 let me=store.get('gagyebu-me')||'';
 
 /*PARSER*/
+const corp=m=>{const z=m.replace(/㈜|\((주|유|재|사)\)|^\s*(주|유|재|사)\)/g,' ').replace(/\s+/g,' ').trim();return z||m};
 const KEYS=[[/CGV|메가박스|롯데시네마|영화|서점|교보|예스24|노래방|피씨방|PC방/i,'문화생활'],[/커피|카페|스타벅스|투썸|메가MGC|컴포즈|이디야|빽다방|할리스|폴바셋/i,'커피'],[/주유|오일뱅크|S-?OIL|칼텍스|SK에너지|하이패스|톨비|도로공사|주차|세차|충전/i,'자동차/주유'],[/택시|카카오\s?T/i,'교통/차량','택시'],[/버스|지하철|티머니|코레일|KTX|SRT|교통카드/i,'교통/차량','대중교통'],[/약국/,'의료','약국'],[/병원|의원|치과|한의원|소아과|내과|이비인후과/,'의료','병원'],[/기저귀|분유|어린이집|키즈/,'육아'],[/넷플릭스|디즈니|유튜브|멜론|구독|축의|조의|부의|회비|정수기/,'경조사/회비/구독'],[/다이소|올리브영|세제|휴지|샴푸/,'생필품'],[/마트|하나로|홈플러스|코스트코|트레이더스/,'마트'],[/무신사|지그재그|에이블리|유니클로|자라|옷|신발/,'쇼핑'],[/관리비/,'주거/통신','관리비'],[/전기요금|한국전력|한전|도시가스|수도요금|상하수도/,'주거/통신','공과금'],[/SKT|LG\s?U|통신비|인터넷요금|알뜰폰/i,'주거/통신','통신비'],[/생명|화재|손해보험|보험/,'보험'],[/이자|대출/,'이자'],[/호텔|펜션|리조트|야놀자|여기어때|항공|숙소/,'여행'],[/맥주|소주|와인|막걸리|호프|술집/,'술'],[/청약/,'저축','주택청약'],[/적금/,'저축','적금'],[/연금/,'저축','연금'],[/로또|복권/,'복권'],[/배달의민족|배민|요기요|쿠팡이츠|치킨|피자|식당|분식|김밥|버거|맥도날드|롯데리아|서브웨이|점심|저녁|아침|밥|국수|냉면|고기|반찬|베이커리|빵|떡볶이|아이스크림|GS25|CU\b|씨유|세븐일레븐|이마트24|편의점|과일|우유/i,'식비']];
 const INK=[[/급여|월급|봉급/,'월급'],[/상여|성과급|보너스/,'상여'],[/용돈/,'가족용돈']];
 const num=s=>+String(s).replace(/[^\d.]/g,'')||0;
@@ -479,8 +486,26 @@ function parseSms(raw,recv){
    .replace(/(신한|KB국민|KB|국민|삼성|현대|롯데|우리|하나|NH농협|농협|NH|BC|비씨|씨티|카카오|토스|케이|IBK|기업|새마을금고|새마을|신협|우체국|수협|부산|대구|아이엠|광주|전북|경남|제주)(은행|체크카드|신용카드|카드|체크|뱅크|페이|(?=\s*\(?\d{4})|(?=\s*승인))(\s*\(?\d{4}\)?)?/g,'\n')
    .replace(/승인취소|승인거절|취소승인|승인|취소|일시불|할부|\d+\s*개월|체크카드출금|체크카드|신용카드|스마트폰출금|스마트출금|자동이체출금|자동이체|오픈뱅킹출금|전자금융출금|인터넷출금|FBS출금|출금|입금|결제금액|결제완료|결제|가맹점|사용처|이용금액|님께서|국내|\(금액\)/g,'\n').replace(/[가-힣]{2,4}님/g,'\n');
   const seg=g.split(/\n|\||\s{2,}/).map(x=>x.replace(/^[\s:：,./()\-·]+|[\s:：,/(\-·]+$/g,'').replace(/에서$/,'').trim()).filter(x=>x.length>1&&!/^[\d\s,.:()-]+$/.test(x)&&!/^(했어요|됐어요|완료|되었습니다|하셨습니다|입니다|금액|일시|거래|안내|고객|원)/.test(x));
-  return{d,t:tt,k,w:cancel?-w:w,m:(seg.pop()||'').slice(0,40),sms:true};
+  return{d,t:tt,k,w:cancel?-w:w,m:corp(seg.pop()||'').slice(0,40),sms:true};
 }
+/* 12,000+3000×2 계산. 곱하기·나누기 먼저, 틀리면 NaN */
+function calc(x){
+  const z=String(x).replace(/[,\s원]/g,'').replace(/[xX*]/g,'×').replace(/\//g,'÷').replace(/[−–]/g,'-').replace(/^[+\-×÷]+|[+\-×÷]+$/g,''),T=z.match(/\d+(?:\.\d*)?%?|\.\d+%?|[+\-×÷]/g)||[];
+  if(!z||T.join('')!==z||T.length%2===0)return NaN;
+  const val=t=>parseFloat(t)*(t.endsWith('%')?.01:1),A=[{o:'+',v:val(T[0]),p:false}];
+  for(let i=1;i<T.length;i+=2){const o=T[i],t=T[i+1];if(!/^[+\-×÷]$/.test(o)||!/\d/.test(t))return NaN;const l=A[A.length-1];if(o==='×'){l.v*=val(t);l.p=false}else if(o==='÷'){l.v/=val(t);l.p=false}else A.push({o,v:val(t),p:t.endsWith('%')})}
+  let r=0;for(const a of A)r+=(a.o==='-'?-1:1)*(a.p?r*a.v:a.v);
+  return Number.isFinite(r)?Math.round(r*100)/100:NaN;
+}
+const hasOp=x=>/\d[\d.,%]*\s*[+\-−–×xX*÷/]\s*[\d.]/.test(x);
+/* 말하듯 적은 줄 속의 계산. 전화번호·날짜·'2+1' 같은 글자는 그대로 둔다 */
+const OPN='\\d[\\d,]*(?:\\.\\d+)?(?:\\s*만(?:\\s*\\d[\\d,]*\\s*천?)?|\\s*천)?(?:\\s*원)?',EXP=new RegExp(`(?<![\\d.,\\-/])${OPN}(?:\\s*[+\\-−–×xX*÷/]\\s*${OPN})+(?![\\d\\-/])`,'g');
+const ko=t=>{const m=/^([\d,.]+)\s*(만)?\s*([\d,]+)?\s*(천)?/.exec(t);if(!m)return num(t);if(m[2])return num(m[1])*1e4+(m[3]?num(m[3])*(m[4]||m[3].length===1?1e3:1):0);return num(m[1])*(m[4]?1e3:1)};
+function sumUp(s){return s.replace(EXP,x=>{
+  if(/^\s*(1[5-9]\d\d|0\d+)\s*[-−–]\s*\d{3,4}\b(?!\s*원)/.test(x)||/(^|\D)0\d/.test(x))return x;
+  const P=x.split(/\s*([+\-−–×xX*÷/])\s*/),N=P.filter((_,i)=>i%2===0).map(ko),O=P.filter((_,i)=>i%2);
+  const G=[N[0]];let bad=false;O.forEach((o,i)=>{const g=G.length-1;if(/[×xX*]/.test(o)){if(Math.max(G[g],N[i+1])<100)bad=true;G[g]*=N[i+1]}else if(/[÷/]/.test(o)){if(G[g]<1000)bad=true;G[g]/=N[i+1]}else G.push(N[i+1])});if(bad||G.length>1&&Math.min(...G)<100)return x;
+  const v=calc(N.map((n,i)=>n+(O[i]||'')).join(''));return v>=10?' '+Math.round(v)+' ':x})}
 function parseLine(raw,base){
   const now=base||new Date();let s=' '+raw.trim()+' ',d=dstr(now),dt=false,m,tag='';
   const cut=(x,v)=>{s=s.replace(x,' ');if(v){d=v;dt=true}};
@@ -491,12 +516,12 @@ function parseLine(raw,base){
   else if(m=/(\d+)일\s*전(에)?/.exec(s))cut(m[0],daysAgo(now,+m[1]));
   else if(m=/(지난주|저번주)?\s*([일월화수목금토])요일(에)?/.exec(s)){let n=(now.getDay()-WD.indexOf(m[2])+7)%7;if(m[1])n+=7;cut(m[0],daysAgo(now,n))}
   else if(m=/\s(\d{1,2})일(에)?(?=\s)/.exec(s)){const x=new Date(now);if(+m[1]>x.getDate())x.setMonth(x.getMonth()-1,1);x.setDate(+m[1]);cut(m[0],dstr(x))}
-  let best=null;for(const a of s.matchAll(/(\+?)\s*(?:(\d[\d,]*(?:\.\d+)?)\s*만(?:\s*(\d[\d,]*)\s*(천)?)?|(\d[\d,]*(?:\.\d+)?)\s*천|(\d[\d,]*))\s*원?/g)){
+  s=sumUp(s);let best=null;for(const a of s.matchAll(/(\+?)\s*(?:(\d[\d,]*(?:\.\d+)?)\s*만(?:\s*(\d[\d,]*)\s*(천)?)?|(\d[\d,]*(?:\.\d+)?)\s*천|(\d[\d,]*))\s*원?/g)){
     const v=a[2]?num(a[2])*1e4+(a[3]?num(a[3])*(a[4]||a[3].length===1?1e3:1):0):a[5]?num(a[5])*1e3:num(a[6]);if(v&&(!best||v>best.v))best={v:Math.round(v),x:a[0],plus:!!a[1]}}
   if(!best||best.v<10)return null;
   s=s.replace(best.x,' ');const back=/환불|취소/.test(s);let k=best.plus||/수입|입금/.test(s)?'in':'out';
   s=s.replace(/수입|입금|지출|결제|(^|\s)(에서|에|원)(?=\s)/g,' ').replace(/\s+/g,' ').trim();
-  return{d,t:dt&&d!==dstr(now)?'12:00:00':tstr(now),k,w:back?-best.v:best.v,m:s.slice(0,40),tag,plus:k==='in'};
+  return{d,t:dt&&d!==dstr(now)?'12:00:00':tstr(now),k,w:back?-best.v:best.v,m:corp(s).slice(0,40),tag,plus:k==='in'};
 }
 function parseText(text){
   const out=[],T=text.replace(/\r/g,'');let bl;
@@ -524,7 +549,7 @@ function parseNoti(r,at){
   const p=parseSms(t,now);if(p.skip)return{d:dstr(now),t:tstr(now),k:'out',w:0,m:r.split('\n')[0].slice(0,40),x:'',bad:true};
   return{d:p.d,t:p.t,k:p.k,w:p.w,m:tidy(p.m),cancel:p.w<0};
 }
-const tidy=m=>m.replace(/\(\s*\)|\(\s*$/g,'').replace(/^[\s).,·|-]+|[\s(.,·|-]+$/g,'').replace(/\s+/g,' ').trim();
+const tidy=m=>corp(m).replace(/\(\s*\)|\(\s*$/g,'').replace(/^[\s).,·|-]+|[\s(.,·|-]+$/g,'').replace(/\s+/g,' ').trim();
 /*NOTIEND*/
 /*END*/
 const byName=(n,k)=>[...cats].find(([,c])=>c.k===k&&c.n===n)?.[0]||'';
@@ -828,7 +853,7 @@ let CS=null;
 function openCS(o){CS=o;$('cs').hidden=false;document.body.classList.add('lock');drawCS(1);$('csb').scrollTop=0;$('csb').querySelector('header button').focus({preventScroll:true});nav()}
 function closeCS(){CS=null;$('cs').hidden=true;if(!$('sheet').classList.contains('open'))document.body.classList.remove('lock');nav()}
 function drawCS(force){
-  if(!CS||dragging)return;const el=$('csb'),a=document.activeElement;if(!force&&el.contains(a)&&/INPUT|SELECT/.test(a.tagName))return;
+  if(!CS||dragging)return;if(CS.calc!=null){if(force)drawCalc();return}const el=$('csb'),a=document.activeElement;if(!force&&el.contains(a)&&/INPUT|SELECT/.test(a.tagName))return;
   const op=[...el.querySelectorAll('details[open]')].map(x=>x.dataset.c),st=el.scrollTop;
   if(CS.mgr){el.innerHTML=`<header><h2>분류 편집</h2><button type="button" data-csx>완료</button></header>`+catMgr(CS.mgr,CS.open);CS.open='';for(const x of el.querySelectorAll('details'))if(op.includes(x.dataset.c))x.open=true;el.scrollTop=st;return}
   const e=byId.get(CS.id);if(!e)return closeCS();const N=twins(e).length;
@@ -971,7 +996,13 @@ function resetForm(keep){
   $('fAmt').value='';$('fMemo').value='';$('fNote').value='';$('fNeg').checked=false;err('');drawForm();
 }
 const err=s=>{$('fErr').textContent=s;$('fErr').hidden=!s};
-const bigUI=()=>{const t={k:F.k,c:F.c,w:($('fNeg').checked?-1:1)*num($('fAmt').value)};$('fBigL').hidden=F.k!=='out'||!!cats.get(F.c)?.sav;$('fBig').checked=F.big??autoBig(t)};
+/* 금액 칸: 숫자나 계산식 */
+const fx=x=>{const z=String(x).replace(/[xX*]/g,'×').replace(/\//g,'÷').replace(/[−–]/g,'-').replace(/[^\d.%+\-×÷]/g,'').replace(/^[+\-×÷%.]+/,'').replace(/([+\-×÷])[+\-×÷]+/g,(m)=>m[m.length-1]).slice(0,60);return z.replace(/\d+(\.\d*)?/g,(m)=>{const[a,b]=m.split('.');return won(+a.slice(0,11))+(b!==undefined?'.'+b.slice(0,2):'')}).replace(/-/g,'−')};
+const amtV=()=>{const v=calc($('fAmt').value);return v>0?Math.round(v):0};
+const setA=x=>{const i=$('fAmt');i.value=fx(x);F.touched=true;bigUI()};
+const settle=()=>{const i=$('fAmt');if(!/[^\d,]/.test(i.value))return;const v=amtV();i.value=v?won(v):'';bigUI()};
+const opsUI=()=>{const t=$('fAmt').value,op=/[^\d,]/.test(t),b=$('fEq');b.textContent=hasOp(t)?(calc(t)>0?'= '+won(amtV())+'원':'계산할 수 없어요'):'=';b.disabled=!op;$('fAmt').classList.toggle('long',t.length>11)};
+const bigUI=()=>{opsUI();const t={k:F.k,c:F.c,w:($('fNeg').checked?-1:1)*amtV()};$('fBigL').hidden=F.k!=='out'||!!cats.get(F.c)?.sav;$('fBig').checked=F.big??autoBig(t)};
 function drawForm(){
   const std=F.k==='out'||F.k==='in';
   const sv=!!cats.get(F.c)?.sav||F.sav;$('fMode').hidden=!!(F.id||F.pend);for(const b of $('fMode').children)b.setAttribute('aria-pressed',b.dataset.m===mode);$('quick').hidden=mode!=='q'||!!F.id;$('form').hidden=mode==='q'&&!F.id;
@@ -1007,7 +1038,7 @@ function sug(){
 function fill(e,all){F.touched=true;mode='f';F.k=e.k;F.c=e.c;F.s=e.s;F.catSet=true;$('fMemo').value=e.m;if(all||!$('fAmt').value)$('fAmt').value=won(Math.abs(e.w));$('fSug').innerHTML='';drawForm()}
 async function save(again){
   if(F.saving)return;
-  const w=+$('fAmt').value.replace(/\D/g,''),std=F.k==='out'||F.k==='in';
+  const w=amtV(),std=F.k==='out'||F.k==='in';
   if(!w&&!(F.orig&&F.orig.w===0)){err('금액을 적어 주세요.');$('fAmt').focus();return}
   if(std&&!F.c){err('분류를 골라 주세요.');$('fCatBox').scrollIntoView({block:'center'});return}
   if(!$('fDate').value){err('날짜를 골라 주세요.');return}
@@ -1044,7 +1075,32 @@ $('fab').onclick=()=>{if(F.id||F.pend||!F.touched){mode=store.get('gagyebu-mode'
 /* 키보드가 올라오면 보이는 만큼에 맞춘다 */
 const vv=window.visualViewport,fitV=()=>{const R=document.documentElement,z=vv.scale>1.05,kb=!z&&innerHeight-vv.height>120;R.style.setProperty('--vt',z?'0px':Math.max(0,vv.offsetTop)+'px');R.style.setProperty('--vh',z?'100%':vv.height+'px');R.classList.toggle('kb',kb)};
 if(vv){vv.addEventListener('resize',fitV);vv.addEventListener('scroll',fitV);fitV()}
-$('fAmt').oninput=()=>{const i=$('fAmt'),n=i.value.replace(/\D/g,'').slice(0,11);i.value=n?won(+n):'';F.touched=true;bigUI()};
+$('fAmt').oninput=()=>{const i=$('fAmt'),r=i.value.slice(i.selectionStart).replace(/[,\s]/g,'').length;i.value=fx(i.value);let p=i.value.length;for(let n=0;p>0&&n<r;p--)if(i.value[p-1]!==',')n++;try{i.setSelectionRange(p,p)}catch{}F.touched=true;bigUI()};
+$('fAmt').addEventListener('blur',settle);
+$('fOps').addEventListener('mousedown',e=>e.preventDefault());
+$('fOps').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=$('fAmt');if(b.id==='fEq')settle();else if(i.value)setA(i.value+b.dataset.op);if(document.activeElement!==i)i.focus({preventScroll:true});try{i.setSelectionRange(i.value.length,i.value.length)}catch{}};
+/* 계산기 */
+const CK=['C','⌫','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','00','0','.','='],CN={'⌫':'하나 지우기',C:'모두 지우기','÷':'나누기','×':'곱하기','−':'빼기','+':'더하기','%':'퍼센트','=':'계산','.':'점'};
+function drawCalc(){
+  $('csb').innerHTML=`<header><h2>계산기</h2><button type="button" data-csx>닫기</button></header><div class="cd" aria-live="polite"><div id="cX"></div><b id="cR"></b></div><div class="ck">${CK.map(k=>`<button type="button" data-ck="${k}"${CN[k]?` aria-label="${CN[k]}"`:''}${/[÷×−+=]/.test(k)?' class="o"':/[C⌫%]/.test(k)?' class="u"':''}>${k}</button>`).join('')}</div><button type="button" class="p" id="cPut"></button>`;calcUI();
+}
+function calcUI(){const x=CS.calc,v=calc(x),op=hasOp(x);$('cX').textContent=op?x:'';$('cR').textContent=op?(Number.isNaN(v)?'계산할 수 없어요':won(v)):(x||'0');$('cX').scrollLeft=1e6;const b=$('cPut'),n=Math.round(v);b.disabled=!(n>0);b.textContent=n>0?won(n)+'원 넣기':'넣기'}
+function calcKey(k){
+  let x=CS.calc;if(CS.done&&/[\d.]/.test(k))x='';CS.done=false;
+  if(k==='C')x='';else if(k==='⌫')x=x.slice(0,-1);
+  else if(k==='='){const v=calc(x);if(hasOp(x)&&v>=0){x=won(v);CS.done=true}}
+  else if(k==='%'){if(/[\d.]$/.test(x))x+='%'}
+  else if(/[÷×−+]/.test(k)){if(x)x+=k}
+  else if(/%$/.test(x))return;
+  else if(k==='.'){const l=/[\d.,]*$/.exec(x)[0];if(!l)x+='0.';else if(!l.includes('.'))x+='.'}
+  else{const l=/[\d.,]*$/.exec(x)[0];if(k==='00'&&!l)return;if(l==='0')x=x.slice(0,-1);x+=k}
+  CS.calc=fx(x);calcUI();
+}
+$('fCalc').onclick=()=>{const q=mode==='q';document.activeElement?.blur?.();openCS({calc:q?'':$('fAmt').value,q})};
+let ckAt=0;$('cs').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-ck]');if(b&&CS&&e.pointerType!=='mouse'){ckAt=Date.now();calcKey(b.dataset.ck)}});
+$('cs').addEventListener('click',e=>{if(!CS||CS.calc==null)return;const b=e.target.closest('button');if(!b)return;if(b.dataset.ck){e.stopImmediatePropagation();if(Date.now()-ckAt>700)calcKey(b.dataset.ck)}
+  else if(b.id==='cPut'){e.stopImmediatePropagation();const n=Math.round(calc(CS.calc)),q=CS.q;closeCS();if(q){const t=$('qText');t.value=t.value.replace(/[ \t]*$/,'')+(!t.value||/\s$/.test(t.value)&&/\n$/.test(t.value)?'':' ')+n;growQ();parseQ();t.focus({preventScroll:true})}else setA(String(n))}},true);
+addEventListener('keydown',e=>{if(!CS||CS.calc==null||e.metaKey||e.ctrlKey)return;const k={'*':'×','/':'÷','-':'−',Enter:'=',Backspace:'⌫'}[e.key]||e.key;if(CK.includes(k)){e.preventDefault();calcKey(k)}});
 $('fMemo').oninput=()=>{F.touched=true;sug()};$('fNote').oninput=$('fNeg').onchange=()=>F.touched=true;$('fBig').onchange=()=>{F.big=$('fBig').checked;F.touched=true};
 $('fDate').oninput=$('fTime').oninput=()=>{F.dt=F.touched=true};
 $('form').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const x=b.dataset;
@@ -1105,7 +1161,7 @@ for(const i of['sheet','csb','set'])$(i)?.addEventListener('scroll',e=>{if(e.cur
 $('fMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;store.set('gagyebu-mode',mode);drawForm();drawQ();$(mode==='q'?'qText':'fAmt').focus({preventScroll:true})};
 $('quick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.mgr)openCS({mgr:b.dataset.mgr});else if(b.dataset.by){F.by=b.dataset.by;drawForm();drawQ();qErr('')}});
 $('qList').addEventListener('change',e=>{const t=e.target;if(t.dataset.on){const x=Q.L[t.dataset.on];x.on=t.checked;x.touched=true;Q.ed.set(x.key,x);return qBtn()}
-  const f=t.dataset.qf;if(!f)return;const x=Q.L[t.closest('details').dataset.q];if(f==='w')x.w=(x.w<0?-1:1)*num(t.value);else if(f==='c'){x.c=t.value;x.s='';x.k=cats.get(t.value)?.k||x.k}else if(f==='d'){if(t.value)x.d=t.value}else x.m=t.value.trim();x.touched=true;if(x.key)Q.ed.set(x.key,x);qErr('');t.blur();drawQ()});
+  const f=t.dataset.qf;if(!f)return;const x=Q.L[t.closest('details').dataset.q];if(f==='w')x.w=(x.w<0?-1:1)*Math.max(0,Math.round(calc(t.value)||0));else if(f==='c'){x.c=t.value;x.s='';x.k=cats.get(t.value)?.k||x.k}else if(f==='d'){if(t.value)x.d=t.value}else x.m=t.value.trim();x.touched=true;if(x.key)Q.ed.set(x.key,x);qErr('');t.blur();drawQ()});
 /* Gmail 자동 기록 */
 const gm={api:undefined,on:store.get('gagyebu-gmail')==='1',busy:false,err:'',at:0,n:0,rev:[],bad:0};
 const GERR={server_not_connected:'Gmail이 Claude에 연결되어 있지 않아요. Claude 설정의 커넥터에서 Gmail을 연결해 주세요.',needs_reauth:'Gmail 연결이 풀렸어요. Claude 설정의 커넥터에서 다시 연결해 주세요.',selection_required:'연결된 Gmail이 여러 개예요. Claude가 물으면 하나를 골라 주세요.',not_in_manifest:'이 가계부가 Gmail을 읽도록 허용하지 않았어요. 앱의 권한 메뉴에서 허용해 주세요.',approval_required:'Gmail을 읽으려면 허용이 필요해요. 지금 확인을 눌러 허용해 주세요.',consent_required:'Gmail을 읽으려면 허용이 필요해요. 지금 확인을 눌러 허용해 주세요.',blocked_by_policy:'이 계정에서는 Gmail 읽기를 쓸 수 없어요.',rate_limited:'확인을 너무 자주 했어요. 잠시 뒤 다시 해 주세요.',server_unavailable:'Gmail이 잠깐 답하지 않아요. 잠시 뒤 다시 해 주세요.'};
